@@ -1,0 +1,13 @@
+/* Sakura Sprint GP 3D — page chrome only. The game draws everything itself. */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #12081f;
+  height: 100%;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  margin: 0 auto;
+  background: #1a1033;
+}
