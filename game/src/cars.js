@@ -200,15 +200,18 @@ function useItem(time) {
   P.item = null;
   if (kind === 'burst') {
     P.burstUntil = time + CFG.burstSeconds;
+    toast('PETAL BURST!', ITEM_COLORS.burst, 1.2);
     for (let k = 0; k < 18; k++) {
       spawnPart(P.x + (Math.random() - 0.5) * 3, 0.5 + Math.random(), P.z + (Math.random() - 0.5) * 3,
         (Math.random() - 0.5) * 8, 2 + Math.random() * 4, (Math.random() - 0.5) * 8, 0.7, 3.0, '#ff5da2');
     }
   } else if (kind === 'shield') {
     P.shieldUntil = time + CFG.shieldSeconds;
+    toast('BLOSSOM SHIELD!', ITEM_COLORS.shield, 1.2);
   } else if (kind === 'scatter') {
     WORLD.patches.push({ s: P.s, until: time + 8 });
     if (WORLD.patches.length > 3) WORLD.patches.shift();
+    toast('PETAL SCATTER!', ITEM_COLORS.scatter, 1.2);
   }
 }
 

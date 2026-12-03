@@ -27,7 +27,7 @@ const R = {
 const INPUT = { up: false, down: false, left: false, right: false, nitro: false, drift: false };
 
 function toast(text, color, seconds) {
-  R.toast = { text, color: color || CFG.hudGold, until: R.time + seconds };
+  R.toast = { text, color: color || CFG.hudGold, until: R.raceTime + seconds };
 }
 
 // Hooks called from cars.js.
@@ -320,6 +320,46 @@ function stageShot(shot) {
       a.x = at.x + at.nx * a.lane;
       a.z = at.z + at.nz * a.lane;
       a.speed = 42;
+    }
+    return;
+  }
+  if (shot === 'burst' || shot === 'shield' || shot === 'scatter') {
+    // Power-up-in-use shots: the player already holds the item; the
+    // driver presses E to use it, then captures at the effect's peak.
+    startRace();
+    R.state = 'racing';
+    R.countdownT = 0;
+    const L = TRACK.loopLength;
+    const frac = shot === 'shield' ? 0.35 : 0.03; // shield: corner sector; burst/scatter: start straight
+    const sPos = frac * L;
+    PLAYER.progress = L + sPos;
+    PLAYER.prevS = sPos;
+    PLAYER.lap = 2;
+    R.raceTime = 46;
+    R.lapStart = 24.5;
+    R.lastLap = 21.5;
+    R.bestLap = 21.5;
+    PLAYER.item = shot;
+    R.holdItem = true; // autopilot keeps the item until the driver presses E
+    if (shot === 'scatter') R.camFar = true; // far camera sees the patch left behind
+    const t = trackAt(sPos);
+    PLAYER.x = t.x; PLAYER.z = t.z;
+    PLAYER.hintIndex = t.index; // centre the nearest-sample window here
+    PLAYER.heading = Math.atan2(t.tx, t.tz);
+    PLAYER.vx = Math.sin(PLAYER.heading) * 44;
+    PLAYER.vz = Math.cos(PLAYER.heading) * 44;
+    PLAYER.speed = 44;
+    const offsets = shot === 'burst' ? [12, 22, 32, 44, 56, 68, 80]
+      : shot === 'shield' ? [-8, 10, 16, 24, 32, 42, 54]
+      : [-2, -5, 14, 26, 38, 50, 62];
+    for (const a of AI) {
+      const off = offsets[AI.indexOf(a)];
+      a.s = sPos + off;
+      a.progress = a.s - a.s0;
+      const at = trackAt(a.s);
+      a.x = at.x + at.nx * a.lane;
+      a.z = at.z + at.nz * a.lane;
+      a.speed = 40;
     }
     return;
   }
